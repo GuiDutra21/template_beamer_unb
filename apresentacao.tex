@@ -93,7 +93,7 @@ Scale = MatchLowercase
 \setbeamercolor{bibliography entry title}{fg=UnBAzul}
 \setbeamercolor{bibliography entry location}{fg=UnBPreto}
 \setbeamercolor{bibliography entry note}{fg=UnBCinza}
-\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{title}{size=\Large,series=\bfseries}
 \setbeamerfont{subtitle}{size=\large}
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
 \setbeamerfont{block title}{size=\normalsize,series=\bfseries}
@@ -103,7 +103,7 @@ Scale = MatchLowercase
 \setbeamertemplate{itemize subitem}{\scriptsize\(\bullet\)}
 \setbeamertemplate{blocks}[default]
 \setbeamertemplate{bibliography item}{\insertbiblabel}
-\hypersetup{colorlinks=true,linkcolor=UnBAzul,urlcolor=UnBAzulMedio,citecolor=UnBVerdeEscuro}
+\hypersetup{pdfview=Fit,pdfstartview=Fit,colorlinks=true,linkcolor=UnBAzul,urlcolor=UnBAzulMedio,citecolor=UnBVerdeEscuro}
 
 % =========================================================
 % MARCAS: usar os EPS originais com XeLaTeX.
@@ -122,7 +122,7 @@ Scale = MatchLowercase
 		width=#2,
 		height=#3,
 		keepaspectratio
-		]{fig/#1.eps}%
+		]{fig/#1}%
 	}%
 	
 	% Margem conservadora de proteção.
@@ -137,14 +137,10 @@ Scale = MatchLowercase
 }
 
 % DADOS EDITAVEIS
-\title[IA e processamento de sinais]{Inteligência artificial e processamento de sinais}
-\subtitle{Template de apresentações acadêmicas}
-\author[F. A. Soares]{Fabiano Araujo Soares}
+\title[XAI em CNNs e ViTs para lesões cutâneas]{De que maneira técnicas de Inteligência Artificial Explicável (XAI) elucidam os padrões de decisão de arquiteturas CNN e ViT na classificação de lesões cutâneas?}\author[G. S. Dutra e J. R. da Silva Neto]{Guilherme Silva Dutra e Júlio Roberto da Silva Neto\\{\small Orientador: Prof. Dr. Fabiano Araujo Soares}}
 \institute[UnB]{Universidade de Brasília\\Faculdade de Ciências e Tecnologia em Engenharia}
 
-\date{\today}
-\newcommand{\UnidadeCurta}{}
-% \newcommand{\UnidadeCurta}{Engenharia de Software}
+\date{10 de dezembro de 2026}
 
 % =========================================================
 % CABEÇALHO
@@ -158,7 +154,7 @@ Scale = MatchLowercase
 		\end{minipage}%
 		\hfill%
 		\begin{minipage}[c]{0.29\textwidth}%
-			\raggedleft\MarcaUnB{as_bas_cor}{35mm}{7mm}%
+			\raggedleft\MarcaUnB{unb_fcte.png}{35mm}{7mm}%
 		\end{minipage}%
 	\end{beamercolorbox}%
 	\vspace*{1mm}%
@@ -169,7 +165,7 @@ Scale = MatchLowercase
 	\vspace*{1mm}
 	
 	\noindent
-	\MarcaUnB{as_comp_cor}{88mm}{8mm}
+	\MarcaUnB{unb_fcte.png}{88mm}{12mm}
 	\par
 	
 	\vspace{5mm}
@@ -180,16 +176,7 @@ Scale = MatchLowercase
 		\usebeamercolor[fg]{title}%
 		\inserttitle\par
 	}
-	
-	\vspace{2mm}
-	
-	{%
-		\raggedright
-		\usebeamerfont{subtitle}%
-		\usebeamercolor[fg]{subtitle}%
-		\insertsubtitle\par
-	}
-	
+
 	\vspace{3mm}
 	
 	{\color{UnBVerde}\rule{25mm}{1pt}\par}
@@ -228,21 +215,118 @@ Scale = MatchLowercase
   \tableofcontents
 \end{frame}
 
+\section{Introdução}
+\begin{frame}{Contextualização: câncer de pele}
+  \begin{itemize}
+    \item Tipo de câncer mais frequente no Brasil e no mundo~\cite{ms_cancer_pele}.
+  \end{itemize}
+  \vspace{2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Melanoma}
+        \begin{itemize}
+          \item Cerca de 3\% dos casos.
+          \item Mais agressivo: alto potencial de metástase.
+          \item Maior letalidade.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Não melanoma}
+        \begin{itemize}
+          \item Cerca de 30\% dos tumores malignos no Brasil.
+          \item Baixo potencial de metástase.
+          \item Menor mortalidade.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{3mm}
+  \begin{exampleblock}{Diagnóstico precoce}
+    Ambos têm alta taxa de cura quando detectados na fase inicial~\cite{dildar2021skin}.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Diagnóstico visual e Inteligência Artificial}
+  \begin{itemize}
+    \item A análise visual da lesão está na base do diagnóstico:
+      dermatoscopia e exames anatomopatológicos~\cite{sbco_diagnostico_cancer_pele}.
+    \item \textbf{Desafio:} lesões de tipos diferentes podem ser visualmente
+      semelhantes, mesmo para especialistas.
+    \item CNNs e \textit{Vision Transformers} (ViTs) identificam padrões
+      complexos em imagens.
+    \item A colaboração humano--IA aumenta a precisão e a agilidade do
+      diagnóstico~\cite{tschandl2020human}.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{O problema da caixa-preta}
+  \centering
+  \begin{tikzpicture}[
+    etapa/.style={draw=UnBAzul,fill=UnBCinzaFundo,rounded corners=1mm,
+      minimum width=28mm,minimum height=12mm,align=center,font=\small},
+    caixa/.style={draw=UnBPreto,fill=UnBPreto,text=white,rounded corners=1mm,
+      minimum width=28mm,minimum height=12mm,align=center,font=\small},
+    conexao/.style={-{Latex[length=2mm]},thick,UnBVerdeEscuro},
+    node distance=8mm]
+    \node[etapa] (img) {Imagem\\da lesão};
+    \node[caixa,right=of img] (modelo) {Modelo de IA\\(\textit{black box})};
+    \node[etapa,right=of modelo] (diag) {Diagnóstico};
+    \draw[conexao] (img) -- (modelo);
+    \draw[conexao] (modelo) -- (diag);
+    \node[below=2mm of modelo,font=\small\bfseries,text=UnBAzul] {Por quê?};
+  \end{tikzpicture}
+  \vspace{4mm}
+  \begin{itemize}
+    \item Modelos não explicam os fatores que fundamentam suas
+      decisões~\cite{munn2022explainable}.
+    \item Em contextos médicos, transparência é requisito para adoção.
+  \end{itemize}
+  \vspace{2mm}
+  \begin{exampleblock}{\textit{Explainable Artificial Intelligence} (XAI)}
+    Indica, por exemplo, as regiões da imagem que mais contribuíram para a
+    classificação, aumentando a transparência e a confiança clínica.
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Pergunta de pesquisa}
+  \vfill
+  \begin{block}{}
+    \centering\large
+    De que maneira técnicas de XAI elucidam as diferenças nos padrões de
+    decisão entre CNNs e ViTs no diagnóstico de lesões cutâneas, e quão
+    confiáveis são essas explicações?
+  \end{block}
+  \vfill
+\end{frame}
+
+\begin{frame}{Justificativa}
+  \begin{itemize}
+    \item \textbf{Relevância clínica:} a IA apoia diagnósticos mais precisos
+      e ágeis, essenciais para a detecção precoce~\cite{tschandl2020human}.
+    \item \textbf{Explicabilidade:} ambientes críticos
+      exigem decisões justificáveis e compreensíveis para profissionais e
+      pacientes.
+    \item \textbf{Lacuna na literatura:} poucos estudos comparam CNNs e ViTs
+      com XAI em lesões cutâneas e medem a confiabilidade das explicações.
+  \end{itemize}
+\end{frame}
+
 \section{Metodologia}
 
 % Slide 1: Visão Geral do Pipeline Experimental
-\begin{frame}{Visão Geral do \textit{Pipeline} Experimental}
+\begin{frame}{Metodologia: Visão Geral do \textit{Pipeline} Experimental}
   \small
   \begin{block}{1. Preparação dos dados (executada uma única vez)}
     \begin{itemize}\setlength{\itemsep}{1pt}
-      \item \textit{Undersampling} da classe majoritária NV ($6.705 \to 2.500$).
+      \item \textit{Undersampling} da classe majoritária NV ($6.705 \to 2.500$), o que levou o dataset de $10.015 \to 5.810$.
       \item Divisão estratificada 70--20--10 por lesão (\texttt{lesion\_id}) para evitar \textit{data leakage}.
     \end{itemize}
   \end{block}
   \vspace{1.5mm}
   \begin{block}{2. Treinamento e seleção dos modelos}
     \begin{itemize}\setlength{\itemsep}{1pt}
-      \item Entrada $384\times 384$, \textit{data augmentation} online e amostragem ponderada.
+      \item Entrada $384\times 384$, \textit{data augmentation} online e \textit{weighted sampler}.
       \item \textit{Fine-tuning} de 6 arquiteturas (5 CNNs + ViT-B/16) com redução de LR e \textit{early stopping}.
       \item Seleção do melhor modelo de cada arquitetura pela maior Acurácia Macro no teste.
     \end{itemize}
@@ -260,55 +344,6 @@ Scale = MatchLowercase
 \begin{frame}{Fluxograma do \textit{Pipeline} Experimental}
   \centering
   \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio]{fig/pipeline_experimental.png}
-\end{frame}
-
-% Slide 2: Base de Dados HAM10000 e Divisão por Lesão
-\begin{frame}{Base de Dados HAM10000 e Divisão por Lesão}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.44\textwidth}
-      \footnotesize
-      \begin{block}{HAM10000~\cite{tschandl2018ham10000}}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item \textbf{10.015} imagens ($600\times 450$ px), 7 classes diagnósticas.
-          \item \textit{Benchmark} ISIC 2018; $>50\%$ confirmadas por histopatologia.
-        \end{itemize}
-      \end{block}
-      \vspace{1mm}
-      \begin{exampleblock}{Reamostragem e divisão}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item \textbf{\textit{Undersampling} NV:} $6.705 \to 2.500$ (1 por lesão + sorteio) $\Rightarrow$ \textbf{5.810} imagens.
-          \item \textbf{Divisão 70/20/10} por \texttt{lesion\_id} evita \textit{data leakage}.
-        \end{itemize}
-      \end{exampleblock}
-    \end{column}
-    \begin{column}{0.53\textwidth}
-      \centering
-      \scriptsize
-      \setlength{\tabcolsep}{4pt}
-      \begin{tabular}{lrrrrr}
-        \toprule
-        {\color{UnBAzul}\bfseries Classe} &
-        {\color{UnBAzul}\bfseries Orig.} &
-        {\color{UnBAzul}\bfseries Treino} &
-        {\color{UnBAzul}\bfseries Val.} &
-        {\color{UnBAzul}\bfseries Teste} &
-        {\color{UnBAzul}\bfseries Final} \\
-        \midrule
-        \texttt{akiec} & 327    & 226   & 69    & 32  & 327   \\
-        \texttt{bcc}   & 514    & 350   & 108   & 56  & 514   \\
-        \texttt{bkl}   & 1.099  & 764   & 218   & 117 & 1.099 \\
-        \texttt{df}    & 115    & 82    & 22    & 11  & 115   \\
-        \texttt{mel}   & 1.113  & 769   & 224   & 120 & 1.113 \\
-        \texttt{nv}    & 6.705  & 1.749 & 500   & 251 & 2.500 \\
-        \texttt{vasc}  & 142    & 103   & 27    & 12  & 142   \\
-        \midrule
-        \textbf{Total} & \textbf{10.015} & \textbf{4.043} & \textbf{1.168} & \textbf{599} & \textbf{5.810} \\
-        \bottomrule
-      \end{tabular}
-      \vspace{1.5mm}
-      {\scriptsize\color{UnBCinza}Todas as imagens de uma mesma lesão ficam no mesmo subconjunto.}
-    \end{column}
-  \end{columns}
 \end{frame}
 
 % Slide 4: Pré-processamento, Balanceamento e Fine-Tuning

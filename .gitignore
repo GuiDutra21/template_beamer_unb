@@ -1,4 +1,3 @@
-@'
 *.aux
 *.log
 *.nav
@@ -14,4 +13,3 @@
 *.fdb_latexmk
 *.synctex.gz
 *.synctex(busy)
-'@ | Out-File -Encoding utf8 .gitignore
