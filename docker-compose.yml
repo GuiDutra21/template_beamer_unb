@@ -1,0 +1,14 @@
+services:
+  latex:
+    build:
+      context: .
+    volumes:
+      - .:/home/latex
+    command: >
+      bash -euo pipefail -c "
+        rm -f apresentacao.aux apresentacao.log apresentacao.nav apresentacao.out apresentacao.snm apresentacao.toc apresentacao.vrb apresentacao.bbl apresentacao.blg apresentacao.bcf apresentacao.run.xml apresentacao.fls apresentacao.fdb_latexmk apresentacao.synctex.gz &&
+        xelatex -interaction=nonstopmode -halt-on-error apresentacao.tex &&
+        bibtex apresentacao &&
+        xelatex -interaction=nonstopmode -halt-on-error apresentacao.tex &&
+        xelatex -interaction=nonstopmode -halt-on-error apresentacao.tex
+      "
