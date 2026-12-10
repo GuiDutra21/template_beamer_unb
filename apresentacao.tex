@@ -220,7 +220,7 @@ Scale = MatchLowercase
 \end{frame}
 
 \section{Introdução}
-\begin{frame}{Contextualização: câncer de pele}
+\begin{frame}{Contextualização:}
   \begin{itemize}
     \item Tipo de câncer mais frequente no Brasil e no mundo~\cite{ms_cancer_pele}.
   \end{itemize}
@@ -331,7 +331,7 @@ Scale = MatchLowercase
   \vspace{1mm}
   \begin{block}{2. Treinamento e seleção dos modelos}
     \begin{itemize}\setlength{\itemsep}{1pt}
-      \item Entrada 384$\times$384\,px, \textit{data augmentation} online e \textit{weighted sampler}.
+      \item Entrada 384$\times$384\,, \textit{data augmentation} online e \textit{weighted sampler}.
       \item \textit{Fine-tuning} de 6 arquiteturas (5 CNNs + ViT-B/16) com redução de LR e \textit{early stopping}; seleção pela maior Acurácia Macro no teste.
     \end{itemize}
   \end{block}
@@ -543,7 +543,7 @@ Scale = MatchLowercase
           f = \sum_{i=1}^{576} R_i M_i, \quad
           a = \frac{1}{576}\sum_{i=1}^{576} M_i
         \]
-        Desconta a área da lesão ($a$), evitando viés pelo tamanho da lesão na imagem.
+        $f$: fração da relevância do mapa que cai dentro da lesão. $a$: fração da imagem ocupada pela lesão, descontada para evitar viés pelo tamanho da lesão.
       \end{block}
     \end{column}
     \begin{column}{0.485\textwidth}
@@ -552,7 +552,7 @@ Scale = MatchLowercase
         \begin{itemize}\setlength{\itemsep}{2.5pt}
           \item \textbf{Escala da CN:} $\text{CN}=1$ (foco total na lesão), $\text{CN}=0$ (acaso, $f=a$) e $\text{CN}<0$ (foco na pele ao redor).
           \item \textbf{Dispersão:} menor fração de células necessária para acumular $50\%$ da relevância (compactação do mapa).
-          \item \textbf{Inspeção visual automática:} acerto mediano por classe e 3 erros mais confiantes por confusão (reduz viés de seleção).
+          \item \textbf{Inspeção visual:} acerto mediano por classe e 3 erros mais confiantes por confusão (reduz viés de seleção).
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -571,7 +571,7 @@ Scale = MatchLowercase
     {\color{UnBAzul}\bfseries Efeito} \\
     \midrule
     \textbf{H2.1} & Foco varia entre as 7 classes? (somente acertos) & Kruskal-Wallis & $\varepsilon^2$ \\[4pt]
-    \textbf{H2.2} & Acertos e erros diferem? (geral, por faixa de confiança e confusões vs.\ acertos da mesma classe) & Mann-Whitney bilateral & $r$ \\[4pt]
+    \textbf{H2.2} & Acertos e erros diferem? (geral, por faixa de confiança e confusões mais frequentes) & Mann-Whitney bilateral & $r$ \\[4pt]
     \textbf{H2.3} & Nos erros, o mapa da classe real foca mais na lesão que o da predita? (geral e por classe) & Wilcoxon pareado bilateral & $r$ \\
     \bottomrule
   \end{tabular}
@@ -579,7 +579,7 @@ Scale = MatchLowercase
   \begin{exampleblock}{Delineamento estatístico ($\alpha = 0{,}05$)}
     \begin{itemize}\setlength{\itemsep}{2pt}
       \item \textbf{Testes não paramétricos:} adotados por não assumirem normalidade nas distribuições; cada análise testa seu próprio par $H_0$ vs.\ $H_A$.
-      \item \textbf{Tamanho de efeito ($\varepsilon^2$ e $r$):} complementa o $p$-valor quantificando a magnitude prática das diferenças.
+      \item \textbf{Tamanho de efeito} ($\varepsilon^2$ e $r$): complementa o $p$-valor quantificando a magnitude das diferenças.
     \end{itemize}
   \end{exampleblock}
 \end{frame}
@@ -604,6 +604,8 @@ Scale = MatchLowercase
     Xception      & 75,3 & 74,3 & 72,1 & 73,0 & 75,3 \\
     \bottomrule
   \end{tabular}\par
+  \vspace{1mm}
+  {\scriptsize\textit{Em negrito: maior valor de cada métrica.}}\par
   \vspace{4mm}
   \raggedright
   % \begin{exampleblock}{Destaques}
@@ -631,11 +633,13 @@ Scale = MatchLowercase
     Xception      & 20,8 & 13,4 & 27,0 \\
     \bottomrule
   \end{tabular}\par
+  \vspace{1mm}
+  {\scriptsize\textit{Em negrito: menor custo computacional.}}\par
   \vspace{4mm}
   \raggedright
   \begin{exampleblock}{Destaques}
     \begin{itemize}\setlength{\itemsep}{1.5pt}
-      \item \textbf{MobileNetV2:} maior acurácia micro com $\approx$39$\times$ menos parâmetros e $\approx$50$\times$ menos operações que a ConvNeXt.
+      \item \textbf{MobileNetV2:} Com $\approx$39$\times$ menos parâmetros e $\approx$50$\times$ menos operações que a ConvNeXt, foi a arquitetura com o melhor custo-benefício.
       \item \textbf{Maior custo $\neq$ melhor desempenho:} a VGG19-BN, a mais custosa (115 GFLOPs), ficou em posição intermediária.
       \item \textbf{ConvNeXt e ViT:} melhores acurácias macro, mas com custo elevado e semelhante entre si.
     \end{itemize}
@@ -660,7 +664,6 @@ Scale = MatchLowercase
   \footnotesize
   \begin{itemize}\setlength{\itemsep}{1pt}
     \item \textbf{Principal erro clínico:} \texttt{mel} $\rightarrow$ \texttt{nv} em $17{,}5\%$ dos melanomas (ConvNeXt) e $25{,}8\%$ (ViT); também \texttt{bkl} $\leftrightarrow$ \texttt{mel} e \texttt{nv} $\rightarrow$ \texttt{mel}.
-    \item O ViT acerta mais nevos ($87{,}3\%$ vs.\ $79{,}3\%$), mas menos melanomas ($64{,}2\%$ vs.\ $69{,}2\%$).
   \end{itemize}
 \end{frame}
 
@@ -919,8 +922,8 @@ Scale = MatchLowercase
 % Slide R9d: H2.2 — conclusões acertos vs. erros
 \begin{frame}{H2.2: conclusões sobre acertos e erros}
   \begin{itemize}\setlength{\itemsep}{8pt}
-    \item \textbf{Errar não é ``olhar para fora da lesão'':} o efeito global é desprezível ou pequeno ($|r| \le 0{,}176$).
-    \item \textbf{Erros muito confiantes} (ConvNeXt, MobileNetV2, VGG19-BN) focam \textbf{mais} na lesão. O modelo interpreta mal características da própria lesão, sem se distrair com o fundo.
+    \item \textbf{Errar não é ``olhar para fora da lesão'':} o efeito global é pequeno ($|r| \le 0{,}176$).
+    \item \textbf{Erros muito confiantes} (ConvNeXt, MobileNetV2, VGG19-BN) focam mais na lesão. O modelo interpreta mal características da própria lesão, sem se distrair com o fundo.
     \item \textbf{Foco independe da confiança} (Spearman $|\rho| \le 0{,}251$): desempenho e foco espacial devem ser avaliados separadamente.
   \end{itemize}
 \end{frame}
@@ -998,9 +1001,9 @@ Scale = MatchLowercase
 % Slide R10c: H2.2 — conclusões das confusões
 \begin{frame}{H2.2: conclusões sobre as confusões clínicas}
   \begin{itemize}\setlength{\itemsep}{8pt}
-    \item \textbf{Melanoma classificado como nevo:} foco \textbf{menor} na lesão nas 6 arquiteturas ($p \le 2{,}3\times 10^{-3}$).
-    \item \textbf{Nevo classificado como melanoma:} foco \textbf{maior} na lesão, significativo nas 5 CNNs (ViT: $p = 0{,}055$).
-    \item \textbf{Entre \texttt{bkl} e \texttt{mel}:} mesma direção, mas com efeitos mais fracos.
+    \item \textbf{Melanoma classificado como nevo:} concentração menor na lesão nas 6 arquiteturas ($p \le 2{,}3\times 10^{-3}$).
+    \item \textbf{Nevo classificado como melanoma:} concentração maior na lesão, significativo nas 5 CNNs (ViT: $p = 0{,}055$).
+    \item \textbf{Entre} \texttt{bkl} e \texttt{mel}: mesma direção, mas com efeitos mais fracos.
   \end{itemize}
   \vspace{4mm}
   \begin{exampleblock}{Assinatura espacial}
@@ -1072,7 +1075,7 @@ Scale = MatchLowercase
 \begin{frame}{H2.3: conclusões}
   \begin{itemize}\setlength{\itemsep}{8pt}
     \item \textbf{Melanoma:} a evidência de \texttt{mel} estava na lesão mesmo quando o modelo errou (69\% a 92\%, significativo nos 6). É a única classe com esse comportamento.
-    \item \textbf{\texttt{nv} e \texttt{bkl}:} predomina o mapa da classe predita.
+    \item \texttt{nv} e \texttt{bkl}: predomina o mapa da classe predita.
     \item Considerando todos os erros juntos, os padrões opostos se \textbf{compensam}.
   \end{itemize}
 \end{frame}
@@ -1098,11 +1101,11 @@ Scale = MatchLowercase
 \begin{frame}{Conclusões}
   \small
   \begin{block}{Desempenho}
-    ConvNeXt e ViT tiveram as maiores acurácias macro ($\approx 83\%$); a MobileNetV2 teve a maior acurácia micro com $\approx$50$\times$ menos operações. Maior custo não garantiu melhor desempenho.
+    ConvNeXt e ViT tiveram as maiores acurácias macro ($\approx 83\%$); a MobileNetV2 teve o melhor custo-benefício. Além disso, maior custo não garantiu melhor desempenho.
   \end{block}
   \vspace{1mm}
   \begin{block}{H1: confiabilidade das explicações}
-    Nem toda técnica de XAI é confiável por construção: 4 das 18 combinações foram reprovadas. A Correlação de Fidelidade foi mais discriminativa que a AOPC.
+    Nem toda técnica de XAI foi confiável: 4 das 18 combinações foram reprovadas.
   \end{block}
   \vspace{1mm}
   \begin{block}{H2: padrões de decisão}
@@ -1118,7 +1121,7 @@ Scale = MatchLowercase
       \begin{alertblock}{Limitações}
         \begin{itemize}\setlength{\itemsep}{3pt}
           \item Poucas imagens de \texttt{df} (11) e \texttt{vasc} (12) no teste.
-          \item Apenas a HAM10000, sem validação externa nem avaliação de dermatologistas.
+          \item Apenas a HAM10000, sem validação externa.
           \item Semente única (42): sem estimativa de variabilidade.
         \end{itemize}
       \end{alertblock}
@@ -1129,8 +1132,7 @@ Scale = MatchLowercase
         \begin{itemize}\setlength{\itemsep}{3pt}
           \item Validação externa (ex.: BCN20000).
           \item Avaliação dos mapas por dermatologistas.
-          \item Comparação estatística formal entre arquiteturas.
-          \item Oclusão da lesão para investigar as causas dos padrões.
+          \item Investigação causal das diferenças de concentração entre mapas real e predito.
           \item Similaridade entre os mapas das classes real e predita.
         \end{itemize}
       \end{exampleblock}
