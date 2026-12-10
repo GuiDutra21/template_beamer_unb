@@ -314,24 +314,24 @@ Scale = MatchLowercase
 
 \section{Metodologia}
 
-% Slide 1: Visão Geral do Pipeline Experimental
-\begin{frame}{Metodologia: Visão Geral do \textit{Pipeline} Experimental}
-  \small
-  \begin{block}{1. Preparação dos dados (executada uma única vez)}
+% Slide 1: Visão geral do pipeline experimental
+\begin{frame}{Metodologia}
+  \footnotesize
+  \begin{block}{1. Base de dados e preparação (única)}
     \begin{itemize}\setlength{\itemsep}{1pt}
-      \item \textit{Undersampling} da classe majoritária NV ($6.705 \to 2.500$), o que levou o dataset de $10.015 \to 5.810$.
-      \item Divisão estratificada 70--20--10 por lesão (\texttt{lesion\_id}) para evitar \textit{data leakage}.
+      \item \textbf{HAM10000}~\cite{tschandl2018ham10000}: 10.015 imagens dermatoscópicas em 7 classes.
+      \item \textit{Undersampling} da classe majoritária NV ($6.705 \to 2.500$), reduzindo a base para 5.810 imagens.
+      \item Divisão estratificada 70--20--10 por lesão (\texttt{lesion\_id}: 4.043 treino, 1.168 validação, 599 teste), evitando \textit{data leakage}.
     \end{itemize}
   \end{block}
-  \vspace{1.5mm}
+  \vspace{1mm}
   \begin{block}{2. Treinamento e seleção dos modelos}
     \begin{itemize}\setlength{\itemsep}{1pt}
-      \item Entrada $384\times 384$, \textit{data augmentation} online e \textit{weighted sampler}.
-      \item \textit{Fine-tuning} de 6 arquiteturas (5 CNNs + ViT-B/16) com redução de LR e \textit{early stopping}.
-      \item Seleção do melhor modelo de cada arquitetura pela maior Acurácia Macro no teste.
+      \item Entrada 384$\times$384\,px, \textit{data augmentation} online e \textit{weighted sampler}.
+      \item \textit{Fine-tuning} de 6 arquiteturas (5 CNNs + ViT-B/16) com redução de LR e \textit{early stopping}; seleção pela maior Acurácia Macro no teste.
     \end{itemize}
   \end{block}
-  \vspace{1.5mm}
+  \vspace{1mm}
   \begin{exampleblock}{3. Explicabilidade (XAI)}
     \begin{itemize}\setlength{\itemsep}{1pt}
       \item 3 técnicas por arquitetura (18 combinações) aplicadas às 599 imagens de teste.
@@ -340,63 +340,65 @@ Scale = MatchLowercase
   \end{exampleblock}
 \end{frame}
 
-% Slide 2: Fluxograma do Pipeline Experimental
-\begin{frame}{Fluxograma do \textit{Pipeline} Experimental}
+% Slide 2: Fluxograma do pipeline experimental
+\begin{frame}{Fluxograma do \textit{pipeline} experimental}
   \centering
-  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio]{fig/pipeline_experimental.png}
+  \includegraphics[width=0.96\textwidth,height=0.82\textheight,keepaspectratio]{fig/pipeline_experimental.png}
 \end{frame}
 
-% Slide 4: Pré-processamento, Balanceamento e Fine-Tuning
-\begin{frame}{Pré-processamento, Balanceamento e \textit{Fine-Tuning}}
+% Slide 3: Pré-processamento e fine-tuning
+\begin{frame}{Pré-processamento e \textit{fine-tuning}}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
+    \begin{column}{0.485\textwidth}
       \small
       \begin{block}{Pré-processamento e balanceamento}
         \begin{itemize}\setlength{\itemsep}{2pt}
-          \item Redimensionamento para \textbf{$384\times 384$ px} (\textit{stretch}) e normalização com média e desvio-padrão do ImageNet.
-          \item \textbf{\textit{Data augmentation} online} (somente treino): espelhamentos H/V ($20\%$--$50\%$) e rotação até $15^\circ$--$30^\circ$.
-          \item \textbf{Balanceamento:} \texttt{WeightedRandomSampler}, peso maior para melanoma (MEL) na perda e \textit{label smoothing}.
+          \item \textbf{Redimensionamento}: 384$\times$384\, (\textit{stretch}) e normalização com média e desvio-padrão do ImageNet.
+          \item \textbf{\textit{Data augmentation} online}: espelhamentos H/V ($20\%$--$50\%$) e rotação até $15^\circ$--$30^\circ$.
+          \item \textbf{Balanceamento:} \textit{weighted sampler}, maior peso na perda para melanoma (MEL) e \textit{label smoothing}.
         \end{itemize}
       \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.485\textwidth}
       \small
-      \begin{exampleblock}{\textit{Fine-tuning} em etapa única (ImageNet)}
+      \begin{exampleblock}{\textit{Fine-tuning} (ImageNet)}
         \begin{itemize}\setlength{\itemsep}{2pt}
           \item \textbf{Blocos iniciais congelados:} preservam detectores gerais (bordas, gradientes e texturas).
           \item \textbf{Blocos intermediários e profundos:} ajustados com LR reduzida ($5\%$--$50\%$ da taxa principal).
-          \item \textbf{Nova camada de classificação (7 classes):} treinada com LR completa; número de blocos congelados ajustado por arquitetura.
+          \item \textbf{Nova camada de 7 classes:} treinada com LR completa; número de blocos congelados ajustado por arquitetura.
         \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
 \end{frame}
 
-% Slide 5: Esquema da Estratégia de Fine-Tuning
-\begin{frame}{Esquema da Estratégia de \textit{Fine-Tuning}}
+% Slide 4: Esquema da estratégia de fine-tuning
+\begin{frame}{Esquema da estratégia de \textit{fine-tuning}}
   \centering
-  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio]{fig/fine_tuning.png}
+  \includegraphics[width=0.96\textwidth,height=0.80\textheight,keepaspectratio]{fig/fine_tuning.png}
 \end{frame}
 
-% Slide 6: Arquiteturas Avaliadas e Critérios de Seleção
-\begin{frame}{Arquiteturas Avaliadas e Critérios de Seleção}
+% Slide 5: Arquiteturas avaliadas e seleção de modelos
+\begin{frame}{Arquiteturas avaliadas e seleção de modelos}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
+    \begin{column}{0.485\textwidth}
       \small
-      \begin{block}{6 arquiteturas avaliadas (\texttt{seed = 42})}
+      \begin{block}{6 arquiteturas avaliadas}
         \begin{itemize}\setlength{\itemsep}{2pt}
-          \item \textbf{CNNs clássicas:} VGG19-BN (referência sequencial), GoogLeNet (módulos Inception multiescala), MobileNetV2 (eficiência/IoT) e Xception.
+          \item \textbf{CNNs clássicas:} VGG19-BN, GoogLeNet e Xception.
+          \item \textbf{CNN eficiente:} MobileNetV2 (voltada a baixo custo computacional).
           \item \textbf{CNN moderna:} ConvNeXt-Base~\cite{liu2022convnet}.
-          \item \textbf{Atenção global:} ViT-B/16 (\textit{patches} de $16\times 16$ px).
+          \item \textbf{Transformer:} ViT-B/16 (\textit{patches} de 16$\times$16\,).
         \end{itemize}
       \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.485\textwidth}
       \small
       \begin{exampleblock}{Avaliação e seleção}
         \begin{itemize}\setlength{\itemsep}{2pt}
-          \item \textbf{Critério de seleção:} maior \textbf{Acurácia Macro} ($= \text{\textit{Recall} macro}$) no conjunto de teste.
-          \item \textbf{Métricas de desempenho:} Acurácia (micro e macro), \textit{Precision}, \textit{Recall}, \textit{F1} (macro e \textit{weighted}) e Matriz de Confusão.
+          \item \textbf{Reprodutibilidade:} semente fixa (\textit{seed} = 42).
+          \item \textbf{Critério de seleção:} maior Acurácia Macro ($= \text{\textit{Recall} macro}$) no conjunto de teste.
+          \item \textbf{Métricas:} Acurácia (micro e macro), \textit{Precision}, \textit{Recall}, \textit{F1} (macro e \textit{weighted}) e Matriz de Confusão.
           \item \textbf{Custo computacional:} GFLOPs e GMACs.
         \end{itemize}
       \end{exampleblock}
@@ -404,123 +406,178 @@ Scale = MatchLowercase
   \end{columns}
 \end{frame}
 
-% Slide 7: Fluxograma da Estratégia de Treinamento
-\begin{frame}{Fluxograma da Estratégia de Treinamento}
+% Slide 6: Fluxograma da estratégia de treinamento
+\begin{frame}{Fluxograma da estratégia de treinamento}
   \centering
-  \includegraphics[width=0.95\textwidth,height=0.80\textheight,keepaspectratio]{fig/treinamento_selecao.png}
+  \includegraphics[width=0.96\textwidth,height=0.82\textheight,keepaspectratio]{fig/treinamento_selecao.png}
 \end{frame}
 
-% Slide 5: Técnicas de XAI e Padronização dos Mapas
-\begin{frame}{Técnicas de XAI e Padronização dos Mapas}
+% Slide 7: Técnicas de XAI e padronização dos mapas
+\begin{frame}{Técnicas de XAI e padronização dos mapas}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.485\textwidth}
       \footnotesize
-      \begin{block}{CNNs --- Família CAM}
+      \begin{block}{CNNs --- família CAM}
         \begin{itemize}\setlength{\itemsep}{1.5pt}
           \item \textbf{Grad-CAM++}~\cite{chattopadhay2018gradcampp}: ponderação pixel a pixel por derivadas de ordem superior.
-          \item \textbf{Score-CAM}~\cite{wang2020scorecam}: livre de gradientes; impacto na confiança via máscaras.
+          \item \textbf{Score-CAM}~\cite{wang2020scorecam}: livre de gradientes; mede impacto na confiança via máscaras.
           \item \textbf{LayerCAM}~\cite{jiang2021layercam}: ponderação espacial pelos gradientes positivos.
         \end{itemize}
         \vspace{1mm}
-        \textbf{Camadas-alvo:} \texttt{features[-1]} (VGG19-BN, MobileNetV2, ConvNeXt-Base), \texttt{inception5b} (GoogLeNet) e \texttt{act4} (Xception).
+        \textbf{Camadas-alvo:} última conv. (\texttt{features[-1]}, \texttt{inception5b} e \texttt{act4}).
       \end{block}
     \end{column}
-    \begin{column}{0.49\textwidth}
+    \begin{column}{0.485\textwidth}
       \footnotesize
-      \begin{block}{ViT-B/16 --- Fluxo de atenção}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item \textbf{\textit{Attention Rollout}}~\cite{abnar2020quantifyingattentionflowtransformers}: propaga atenção com $0{,}5\,W + 0{,}5\,I$ (sem classe).
-          \item \textbf{\textit{Gradient Rollout}}~\cite{gildenblat2020vitexplain}: pondera a atenção pelos gradientes da classe explicada.
-          \item \textbf{LeGrad}~\cite{bousselham2025legradexplainabilitymethodvision}: agrega gradientes multicamadas (\texttt{START\_LAYER = 6}).
+      \begin{block}{ViT-B/16 --- fluxo de atenção}
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{\textit{Attention Rollout}}~\cite{abnar2020quantifyingattentionflowtransformers}: propaga atenção com $0{,}5\,W + 0{,}5\,I$ (independente de classe).
+          \item \textbf{\textit{Gradient Rollout}}~\cite{gildenblat2020vitexplain}: atenção ponderada pelos gradientes da classe explicada.
+          \item \textbf{LeGrad}~\cite{bousselham2025legradexplainabilitymethodvision}: agrega gradientes multicamadas a partir da 7ª camada (\texttt{START\_LAYER = 6}).
         \end{itemize}
       \end{block}
-      \vspace{1mm}
-      \begin{exampleblock}{Padronização (599 imagens de teste)}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item Mapas da classe predita (e real nos erros) via \textit{average pooling} em grade \textbf{$24\times 24$} ($576$ células de $16\times 16$ px).
-          \item Mapas nulos da ConvNeXt: falha na H1 e excluídos da H2 ($N=598$).
+    \end{column}
+  \end{columns}
+  \vspace{1.5mm}
+  \footnotesize
+  \begin{exampleblock}{Padronização dos mapas (599 imagens de teste)}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item Mapas da classe predita (e da real nos erros) reduzidos por \textit{average pooling} adaptativo à grade comum 24$\times$24 (576 células de 16$\times$16\,px).
+      \item Mapas nulos da ConvNeXt (camada final sem ReLU) são contabilizados como falha na H1 e excluídos na H2.
+    \end{itemize}
+  \end{exampleblock}
+\end{frame}
+
+% Slide 8: Hipóteses de pesquisa (H1 e H2)
+\begin{frame}{Hipóteses de pesquisa (H1 e H2)}
+  \centering
+  \begin{tikzpicture}[
+    etapa/.style={draw=UnBAzul,fill=UnBCinzaFundo,rounded corners=1mm,
+      minimum height=7.5mm,inner xsep=2.5mm,align=center,font=\scriptsize\bfseries,text=UnBPreto},
+    destaque/.style={draw=UnBVerdeEscuro,fill=UnBCinzaFundo,rounded corners=1mm,
+      minimum height=7.5mm,inner xsep=2.5mm,align=center,font=\scriptsize\bfseries,text=UnBVerdeEscuro},
+    conexao/.style={-{Latex[length=1.8mm]},thick,UnBVerdeEscuro},
+    node distance=4mm]
+    \node[etapa] (comb) {18 combinações (6 $\times$ 3)};
+    \node[etapa,right=of comb] (h1) {H1: Confiabilidade};
+    \node[etapa,right=of h1] (sel) {6 técnicas (1/modelo)};
+    \node[destaque,right=of sel] (h2) {H2: Foco espacial};
+    \draw[conexao] (comb) -- (h1);
+    \draw[conexao] (h1) -- (sel);
+    \draw[conexao] (sel) -- (h2);
+  \end{tikzpicture}
+  \vspace{2.5mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \small
+      \begin{block}{H1 --- Confiabilidade das explicações}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item Os mapas de saliência refletem o comportamento decisório do modelo --- são fiéis às regiões que influenciam a predição e sensíveis aos parâmetros aprendidos.
+          \item \textbf{Objetivo:} selecionar 1 técnica validada por arquitetura.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \small
+      \begin{exampleblock}{H2 --- Foco espacial na lesão}
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item A concentração da relevância na lesão varia entre as classes diagnósticas e difere entre acertos e erros.
+          \item \textbf{Escopo:} avaliada somente nas técnicas aprovadas na H1, com foco por classe e nos erros.
         \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
+  \vspace{3mm}
+  \footnotesize\color{UnBPreto}
+  \textit{A estrutura em funil evita extrair conclusões sobre o foco espacial a partir de explicações que não representam de fato a decisão do modelo.}
 \end{frame}
 
-% Slide 6: Avaliação de XAI em Funil - H1: Confiabilidade
-\begin{frame}{Avaliação de XAI em Funil --- H1: Confiabilidade}
-  {\footnotesize\textbf{Funil metodológico:} das 18 combinações (6 $\times$ 3), apenas a técnica mais confiável de cada arquitetura avança à H2. Perturbações na grade $24\times 24$ pela média do conjunto (\texttt{seed = 42}).}
-  \vspace{1.5mm}
+% Slide 9: Avaliação de XAI — H1: confiabilidade
+\begin{frame}{Avaliação de XAI --- H1: confiabilidade}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.49\textwidth}
+    \begin{column}{0.485\textwidth}
       \footnotesize
-      \begin{block}{Métricas de fidelidade e sanidade}
-        \begin{itemize}\setlength{\itemsep}{1.5pt}
-          \item \textbf{Correlação de Fidelidade (principal):} Pearson entre relevância e queda de confiança ($K=50$ subconjuntos de $5\%$ = 29 células; checada em $2\%$ e $10\%$).
-          \item \textbf{Ganho de AOPC (desempate):} $\text{AOPC}_{\text{mapa}} - \text{AOPC}_{\text{aleatório}}$ em $L=20$ passos MoRF~\cite{hooker2019benchmark,rong2022consistent}.
-          \item \textbf{Teste de Sanidade:} randomização em cascata (599 imagens; 35 estratificadas no Score-CAM).
+      \begin{block}{Métricas de avaliação (grade 24$\times$24)}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Correlação de Fidelidade (principal):} Pearson entre relevância e queda de confiança ao perturbar pequenos subconjuntos aleatórios (estabilidade checada em $2\%$, $5\%$ e $10\%$).
+          \item \textbf{Teste de Sanidade:} randomização em cascata das camadas, comparando cada mapa gerado ao original (Spearman).
+          \item \textbf{Ganho de AOPC (desempate):} diferença entre \text{AOPC} com 
+          remoção progressiva MoRF~\cite{hooker2019benchmark,rong2022consistent} e \text{AOPC} com remoção aleatória.
         \end{itemize}
       \end{block}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.485\textwidth}
       \footnotesize
-      \begin{exampleblock}{Critério de aprovação e seleção}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item \textbf{Sanidade:} na metade da cascata, correlação de Spearman cai ao nível entre 3.000 pares distintos:
-          \vspace{-1mm}
+      \begin{exampleblock}{Critérios de aprovação e seleção}
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{Teste de fidelidade} \textit{(Wilcoxon unilateral, $p < 0{,}05$)}: $H_0:\text{mediana} \le 0$ vs.\ $H_A:\text{mediana} > 0$.
+          \item \textbf{Regra de sanidade} \textit{(regra de decisão)}: na metade da cascata, a correlação cai ao nível de referência (3000 pares):
+          \vspace{-1.5mm}
           \[
             d = \frac{\rho_{\text{meio}} - \text{ref}}{\text{dp}_{\text{ref}}} \le 0{,}2
           \]
-          \vspace{-2mm}
-          \item \textbf{Fidelidade:} mediana $> 0$ (Wilcoxon unilateral, $p < 0{,}05$).
-          \item \textbf{Seleção:} maior mediana de fidelidade; empate ($<0{,}01$) resolvido pelo ganho de AOPC.
+          \vspace{-2.5mm}
+          \item \textbf{Seleção:} maior mediana de fidelidade; empate ($< 0{,}01$) decidido pelo ganho de AOPC.
         \end{itemize}
       \end{exampleblock}
     \end{column}
   \end{columns}
+  \vspace{2.5mm}
+  \centering
+  \scriptsize\color{UnBPreto}
 \end{frame}
 
-% Slide 7: Avaliação de XAI - H2: Foco Espacial e Testes Estatísticos
-\begin{frame}{Avaliação de XAI --- H2: Foco Espacial e Testes Estatísticos}
+% Slide 10: Avaliação de XAI — H2: foco espacial
+\begin{frame}{Avaliação de XAI --- H2: foco espacial}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.53\textwidth}
-      {\footnotesize Máscaras binárias da HAM10000 revisadas por dermatologista~\cite{tschandl2018dataverse,tschandl2020human} na grade $24\times 24$ ($M_i \in [0,1]$, $\sum R_i = 1$):}
-      \vspace{0.5mm}
+    \begin{column}{0.485\textwidth}
       \footnotesize
       \begin{block}{Concentração Normalizada (CN)}
-        \vspace{-1.5mm}
+        Máscaras binárias da HAM10000 revisadas por dermatologista~\cite{tschandl2018dataverse,tschandl2020human} na grade 24$\times$24 ($M_i \in [0,1]$, $\sum R_i = 1$):
         \[
           \text{CN} = \frac{f - a}{1 - a}, \quad
           f = \sum_{i=1}^{576} R_i M_i, \quad
           a = \frac{1}{576}\sum_{i=1}^{576} M_i
         \]
-        \vspace{-2.5mm}
+        Desconta a área da lesão ($a$), evitando viés pelo tamanho da lesão na imagem.
       \end{block}
     \end{column}
-    \begin{column}{0.44\textwidth}
+    \begin{column}{0.485\textwidth}
       \footnotesize
-      \begin{block}{Interpretação e complemento}
-        \begin{itemize}\setlength{\itemsep}{1pt}
-          \item $\text{CN}=1$: foco total na lesão; $0$: acaso; $<0$: pele ao redor.
-          \item \textbf{Dispersão:} fração mínima de células para $50\%$ da relevância.
-          \item \textbf{Inspeção visual:} acerto mediano por classe e 3 erros mais confiantes.
+      \begin{exampleblock}{Interpretação e complemento}
+        \begin{itemize}\setlength{\itemsep}{2.5pt}
+          \item \textbf{Escala da CN:} $\text{CN}=1$ (foco total na lesão), $\text{CN}=0$ (acaso, $f=a$) e $\text{CN}<0$ (foco na pele ao redor).
+          \item \textbf{Dispersão:} menor fração de células necessária para acumular $50\%$ da relevância (compactação do mapa).
+          \item \textbf{Inspeção visual automática:} acerto mediano por classe e 3 erros mais confiantes por confusão (reduz viés de seleção).
         \end{itemize}
-      \end{block}
+      \end{exampleblock}
     \end{column}
   \end{columns}
-  \vspace{1mm}
+\end{frame}
+
+% Slide 11: Testes estatísticos da H2 (H2.1 a H2.3)
+\begin{frame}{Testes estatísticos da H2 (H2.1 a H2.3)}
   \centering
-  \scriptsize
-  \begin{tabular}{lllc}
+  \footnotesize
+  \begin{tabular}{@{}lp{0.48\textwidth}lc@{}}
     \toprule
     {\color{UnBAzul}\bfseries Análise} &
-    {\color{UnBAzul}\bfseries Comparação ($\alpha = 0{,}05$)} &
+    \textcolor{UnBAzul}{\textbf{Pergunta e comparação}} &
     {\color{UnBAzul}\bfseries Teste não paramétrico} &
     {\color{UnBAzul}\bfseries Efeito} \\
     \midrule
-    \textbf{H2.1} & Concentração entre as 7 classes (somente acertos) & Kruskal-Wallis & $\varepsilon^2$ \\
-    \textbf{H2.2} & Acertos $\times$ erros (geral, faixas $[0;0{,}5)$, $[0{,}5;0{,}8)$, $[0{,}8;1]$ e confusões) & Mann-Whitney bilateral & $r$ \\
-    \textbf{H2.3} & Mapa da classe predita $\times$ classe real (todos os erros e por classe) & Wilcoxon pareado bilateral & $r$ \\
+    \textbf{H2.1} & Foco varia entre as 7 classes? (somente acertos) & Kruskal-Wallis & $\varepsilon^2$ \\[4pt]
+    \textbf{H2.2} & Acertos e erros diferem? (geral, por faixa de confiança e confusões vs.\ acertos da mesma classe) & Mann-Whitney bilateral & $r$ \\[4pt]
+    \textbf{H2.3} & Nos erros, o mapa da classe real foca mais na lesão que o da predita? (geral e por classe) & Wilcoxon pareado bilateral & $r$ \\
     \bottomrule
   \end{tabular}
+  \vspace{3mm}
+  \begin{exampleblock}{Delineamento estatístico ($\alpha = 0{,}05$)}
+    \begin{itemize}\setlength{\itemsep}{2pt}
+      \item \textbf{Testes não paramétricos:} adotados por não assumirem normalidade nas distribuições; cada análise testa seu próprio par $H_0$ vs.\ $H_A$.
+      \item \textbf{Tamanho de efeito ($\varepsilon^2$ e $r$):} complementa o $p$-valor quantificando a magnitude prática das diferenças.
+    \end{itemize}
+  \end{exampleblock}
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Referências}
